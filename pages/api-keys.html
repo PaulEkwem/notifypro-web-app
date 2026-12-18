@@ -231,8 +231,8 @@
                 style="font-size: 12px; color: var(--muted); margin-top: 2px"
               >
                 Never share keys in public repositories or client-side code. Use
-                environment variables. Rotate keys regularly. Restrict
-                permissions to only what each integration needs.
+                environment variables. Rotate keys regularly. A new key is
+                shown only once, so copy it somewhere safe.
               </div>
             </div>
           </div>
@@ -242,125 +242,11 @@
             <div class="card-header">
               <div>
                 <div class="card-title">Your API Keys</div>
-                <div class="card-subtitle">
-                  2 keys · last rotated 14 days ago
-                </div>
+                <div class="card-subtitle" id="keySummary">Loading…</div>
               </div>
             </div>
-
-            <div class="key-card">
-              <div class="key-row">
-                <div>
-                  <div
-                    style="
-                      display: flex;
-                      align-items: center;
-                      gap: 8px;
-                      margin-bottom: 4px;
-                    "
-                  >
-                    <div class="key-name">Production Key</div>
-                    <span class="key-env live">Live</span>
-                  </div>
-                </div>
-                <div class="key-string" id="liveKeyStr">
-                  npk_live_••••••••••••••••••••••••••••••••
-                </div>
-                <button
-                  class="btn-icon"
-                  onclick="
-                    toggleKey(
-                      'liveKeyStr',
-                      'npk_live_k8t4uvizycK8OsU1a2b3c4d5e6f7g8h9',
-                    )
-                  "
-                  title="Show/Hide"
-                >
-                  👁
-                </button>
-                <button
-                  class="btn-icon"
-                  onclick="copyKey('npk_live_k8t4uvizycK8OsU1a2b3c4d5e6f7g8h9')"
-                  title="Copy"
-                >
-                  ⎘
-                </button>
-                <button
-                  class="btn-danger"
-                  style="font-size: 12px; padding: 6px 12px"
-                  onclick="rotateKey('production')"
-                >
-                  Rotate
-                </button>
-              </div>
-              <div class="key-perms">
-                <span class="perm-tag">sms:send</span>
-                <span class="perm-tag">email:send</span>
-                <span class="perm-tag">otp:send</span>
-                <span class="perm-tag">otp:verify</span>
-                <span class="perm-tag">contacts:read</span>
-                <span class="perm-tag">reports:read</span>
-              </div>
-              <div class="key-meta">
-                Created Mar 1, 2026 · Last used 2 minutes ago · IP:
-                41.58.xxx.xxx (Lagos)
-              </div>
-            </div>
-
-            <div class="key-card">
-              <div class="key-row">
-                <div>
-                  <div
-                    style="
-                      display: flex;
-                      align-items: center;
-                      gap: 8px;
-                      margin-bottom: 4px;
-                    "
-                  >
-                    <div class="key-name">Test Key</div>
-                    <span class="key-env test">Sandbox</span>
-                  </div>
-                </div>
-                <div class="key-string" id="testKeyStr">
-                  npk_test_••••••••••••••••••••••••••••••••
-                </div>
-                <button
-                  class="btn-icon"
-                  onclick="
-                    toggleKey(
-                      'testKeyStr',
-                      'npk_test_z9x8w7v6u5t4s3r2q1p0o9n8m7l6k5j4',
-                    )
-                  "
-                  title="Show/Hide"
-                >
-                  👁
-                </button>
-                <button
-                  class="btn-icon"
-                  onclick="copyKey('npk_test_z9x8w7v6u5t4s3r2q1p0o9n8m7l6k5j4')"
-                  title="Copy"
-                >
-                  ⎘
-                </button>
-                <button
-                  class="btn-danger"
-                  style="font-size: 12px; padding: 6px 12px"
-                  onclick="rotateKey('test')"
-                >
-                  Rotate
-                </button>
-              </div>
-              <div class="key-perms">
-                <span class="perm-tag">sms:send</span>
-                <span class="perm-tag">otp:send</span>
-                <span class="perm-tag">otp:verify</span>
-              </div>
-              <div class="key-meta">
-                Created Jan 12, 2026 · Last used 3 hours ago · No rate limits in
-                sandbox
-              </div>
+            <div id="keyList">
+              <div class="key-meta">Loading your keys…</div>
             </div>
           </div>
 
@@ -372,60 +258,14 @@
                   <div class="card-title">Webhooks</div>
                   <div class="card-subtitle">Real-time delivery callbacks</div>
                 </div>
-                <button class="btn-secondary text-sm" onclick="addWebhook()">
-                  + Add
-                </button>
               </div>
               <div id="webhookList">
-                <div class="webhook-row">
-                  <div
-                    style="
-                      width: 8px;
-                      height: 8px;
-                      border-radius: 50%;
-                      background: var(--accent);
-                      box-shadow: 0 0 6px rgba(0, 232, 122, 0.5);
-                      flex-shrink: 0;
-                    "
-                  ></div>
-                  <div style="flex: 1; min-width: 0">
-                    <div class="webhook-url">
-                      https://api.yourbiz.ng/webhooks/notify
-                    </div>
-                    <div class="webhook-events">
-                      delivery.success · delivery.failed · otp.verified
-                    </div>
-                  </div>
-                  <button class="btn-icon" onclick="deleteWebhook(this)">
-                    ✕
-                  </button>
+                <div class="key-meta" style="padding: 0.5rem 0">
+                  Outgoing webhooks are coming soon. Delivery reports will be
+                  posted to your URL, signed with an
+                  <span class="font-mono text-blue">X-NotifyPro-Signature</span>
+                  header (HMAC-SHA256).
                 </div>
-                <div class="webhook-row">
-                  <div
-                    style="
-                      width: 8px;
-                      height: 8px;
-                      border-radius: 50%;
-                      background: var(--accent3);
-                      flex-shrink: 0;
-                    "
-                  ></div>
-                  <div style="flex: 1; min-width: 0">
-                    <div class="webhook-url">
-                      https://staging.yourbiz.ng/hooks/sms
-                    </div>
-                    <div class="webhook-events">delivery.success</div>
-                  </div>
-                  <button class="btn-icon" onclick="deleteWebhook(this)">
-                    ✕
-                  </button>
-                </div>
-              </div>
-              <hr class="divider" />
-              <div style="font-size: 12px; color: var(--muted)">
-                Webhook signature verified via
-                <span class="font-mono text-blue">X-NotifyPro-Signature</span>
-                header. HMAC-SHA256.
               </div>
             </div>
 
@@ -510,7 +350,12 @@
               <div class="card-title">Recent API Activity</div>
               <div class="card-subtitle">Last 24 hours</div>
             </div>
-            <div id="securityLog"></div>
+            <div id="securityLog">
+              <div class="key-meta">
+                No API requests yet. Calls made with your keys will show here
+                once the public API is live.
+              </div>
+            </div>
           </div>
         </main>
       </div>
@@ -579,95 +424,218 @@ client.sms.send(
         setTimeout(() => (btn.textContent = "Copy"), 2000);
       }
 
-      let keyVisible = {};
-      function toggleKey(elId, val) {
-        const el = document.getElementById(elId);
-        keyVisible[elId] = !keyVisible[elId];
-        el.textContent = keyVisible[elId]
-          ? val
-          : val.replace(
-              /npk_(live|test)_[a-z0-9]+/i,
-              (m) => m.slice(0, 8) + "••••••••••••••••••••••••••••••••",
-            );
-      }
-      function copyKey(val) {
-        navigator.clipboard.writeText(val);
-        alert("API key copied! Keep it safe — never commit to Git.");
-      }
-      function rotateKey(env) {
-        if (
-          confirm(
-            `Rotate ${env} key? The old key will stop working immediately.`,
-          )
-        ) {
-          alert("Key rotated. Update your environment variables now.");
-        }
-      }
-      function addWebhook() {
-        alert("Add webhook modal — connect to backend");
-      }
-      function deleteWebhook(btn) {
-        if (confirm("Delete this webhook?"))
-          btn.closest(".webhook-row").remove();
-      }
       function openSDK(lang) {
-        alert(`Opening ${lang} SDK docs — connect to docs site`);
+        window.location.href = "../api-docs.html";
       }
-      function createKey() {
-        alert("Create API key modal — connect to backend");
+    </script>
+    <script type="module">
+      import { supabase } from "../assets/js/supabase-config.js";
+
+      const keyList = document.getElementById("keyList");
+      const keySummary = document.getElementById("keySummary");
+      let userId = null;
+
+      const esc = (v) =>
+        String(v ?? "").replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+        })[c]);
+
+      const fmtDate = (d) =>
+        d ? new Date(d).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "";
+
+      function timeAgo(d) {
+        if (!d) return "Never used";
+        const mins = Math.round((Date.now() - new Date(d)) / 60000);
+        if (mins < 1) return "Last used just now";
+        if (mins < 60) return `Last used ${mins}m ago`;
+        if (mins < 1440) return `Last used ${Math.round(mins / 60)}h ago`;
+        return `Last used ${fmtDate(d)}`;
       }
 
-      // Activity log
-      const acts = [
-        {
-          method: "POST",
-          path: "/v1/sms/send",
-          ip: "41.58.xxx.xxx",
-          status: 200,
-          time: "2m ago",
-        },
-        {
-          method: "POST",
-          path: "/v1/otp/send",
-          ip: "41.58.xxx.xxx",
-          status: 200,
-          time: "4m ago",
-        },
-        {
-          method: "GET",
-          path: "/v1/reports/summary",
-          ip: "41.58.xxx.xxx",
-          status: 200,
-          time: "12m ago",
-        },
-        {
-          method: "POST",
-          path: "/v1/otp/verify",
-          ip: "41.58.xxx.xxx",
-          status: 200,
-          time: "15m ago",
-        },
-        {
-          method: "POST",
-          path: "/v1/sms/send",
-          ip: "197.210.xxx.xxx",
-          status: 401,
-          time: "1hr ago",
-        },
-      ];
-      const log = document.getElementById("securityLog");
-      acts.forEach((a) => {
-        const isOk = a.status < 400;
-        log.innerHTML += `
-    <div class="security-item">
-      <div class="security-dot" style="background:${isOk ? "var(--accent)" : "var(--accent4)"}"></div>
-      <div style="font-family:var(--font-mono);font-size:11px;color:${isOk ? "var(--accent2)" : "var(--accent4)"};width:40px">${a.method}</div>
-      <div style="font-family:var(--font-mono);font-size:12px;flex:1">${a.path}</div>
-      <div class="text-xs text-muted">${a.ip}</div>
-      <div style="font-size:12px;font-weight:600;color:${isOk ? "var(--accent)" : "var(--accent4)"}">${a.status}</div>
-      <div class="text-xs text-muted">${a.time}</div>
-    </div>`;
+      // ── Key generation (browser) ─────────────────────────────
+      // 32 random base62 chars ≈ 190 bits. Only the SHA-256 hash is stored.
+      const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      function randomKey() {
+        const out = [];
+        while (out.length < 32) {
+          const buf = crypto.getRandomValues(new Uint8Array(48));
+          for (const b of buf) {
+            if (b < 248 && out.length < 32) out.push(ALPHABET[b % 62]); // no modulo bias
+          }
+        }
+        return "npk_live_" + out.join("");
+      }
+
+      async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      // ── Load & render ────────────────────────────────────────
+      async function loadKeys() {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return;
+        userId = session.user.id;
+
+        const { data: keys, error } = await supabase
+          .from("api_keys")
+          .select("id, name, key_prefix, is_active, last_used_at, created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          keySummary.textContent = "Couldn't load keys";
+          keyList.innerHTML = `<div class="key-meta" style="color:var(--accent4)">${esc(error.message)}</div>`;
+          return;
+        }
+        renderKeys(keys || []);
+      }
+
+      function renderKeys(keys) {
+        const active = keys.filter((k) => k.is_active);
+        keySummary.textContent = keys.length
+          ? `${active.length} active · ${keys.length - active.length} revoked`
+          : "No keys yet";
+
+        if (!keys.length) {
+          keyList.innerHTML = `<div class="key-meta" style="padding:0.5rem 0">
+            You haven't created an API key yet. Click <strong>+ Generate Key</strong> to make one.</div>`;
+          return;
+        }
+
+        keyList.innerHTML = keys.map((k) => `
+          <div class="key-card" style="${k.is_active ? "" : "opacity:0.55"}">
+            <div class="key-row">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                  <div class="key-name">${esc(k.name)}</div>
+                  ${k.is_active
+                    ? '<span class="key-env live">Live</span>'
+                    : '<span class="key-env test">Revoked</span>'}
+                </div>
+              </div>
+              <div class="key-string">${esc(k.key_prefix)}••••••••••••••••••••</div>
+              ${k.is_active ? `
+                <button class="btn-secondary text-sm" data-act="rotate" data-id="${k.id}" data-name="${esc(k.name)}">Rotate</button>
+                <button class="btn-danger" style="font-size:12px;padding:6px 12px" data-act="revoke" data-id="${k.id}" data-name="${esc(k.name)}">Revoke</button>`
+              : `<button class="btn-icon" data-act="delete" data-id="${k.id}" data-name="${esc(k.name)}" title="Delete">✕</button>`}
+            </div>
+            <div class="key-meta">Created ${fmtDate(k.created_at)} · ${timeAgo(k.last_used_at)}</div>
+          </div>`).join("");
+      }
+
+      keyList.addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-act]");
+        if (!btn) return;
+        const { act, id, name } = btn.dataset;
+
+        if (act === "revoke") {
+          if (!confirm(`Revoke "${name}"? Apps using it will stop working immediately.`)) return;
+          await updateKey(id, { is_active: false });
+        } else if (act === "rotate") {
+          if (!confirm(`Rotate "${name}"? A new key is created and the old one stops working immediately.`)) return;
+          const ok = await createKey(name);
+          if (ok) await updateKey(id, { is_active: false });
+        } else if (act === "delete") {
+          if (!confirm(`Delete revoked key "${name}" from the list?`)) return;
+          const { error } = await supabase.from("api_keys").delete().eq("id", id).eq("user_id", userId);
+          if (error) return alert("Couldn't delete key: " + error.message);
+        }
+        loadKeys();
       });
+
+      async function updateKey(id, fields) {
+        const { error } = await supabase.from("api_keys").update(fields).eq("id", id).eq("user_id", userId);
+        if (error) alert("Couldn't update key: " + error.message);
+      }
+
+      async function createKey(name) {
+        const key = randomKey();
+        const { error } = await supabase.from("api_keys").insert({
+          user_id: userId,
+          name,
+          key_prefix: key.slice(0, 12),
+          key_hash: await sha256Hex(key),
+        });
+        if (error) {
+          alert("Couldn't create key: " + error.message);
+          return false;
+        }
+        showNewKey(name, key);
+        return true;
+      }
+
+      // ── Modal: name the key, then show it once ───────────────
+      const overlay = document.createElement("div");
+      overlay.style.cssText =
+        "position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center";
+      overlay.innerHTML = `
+        <div class="card" style="width:min(480px,94vw);margin:0">
+          <div id="npKeyStep1">
+            <div class="card-title" style="margin-bottom:4px">Generate API key</div>
+            <div class="key-meta" style="margin-bottom:1rem">Give it a name so you know where it's used.</div>
+            <input class="form-control" id="npKeyName" maxlength="60" placeholder="e.g. Production server" />
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem">
+              <button class="btn-secondary" id="npKeyCancel">Cancel</button>
+              <button class="btn-primary" id="npKeyCreate">Generate</button>
+            </div>
+          </div>
+          <div id="npKeyStep2" style="display:none">
+            <div class="card-title" style="margin-bottom:4px">Copy your key now</div>
+            <div class="key-meta" style="margin-bottom:1rem">
+              This is the only time you'll see <strong id="npKeyShownName"></strong>.
+              We only keep a hash, so it can't be shown again.
+            </div>
+            <div class="key-string" id="npKeyValue" style="word-break:break-all;user-select:all;display:block;padding:10px"></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem">
+              <button class="btn-secondary" id="npKeyCopy">Copy</button>
+              <button class="btn-primary" id="npKeyDone">I've saved it</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      const $ = (id) => document.getElementById(id);
+
+      function openModal() {
+        $("npKeyStep1").style.display = "";
+        $("npKeyStep2").style.display = "none";
+        $("npKeyName").value = "";
+        overlay.style.display = "flex";
+        $("npKeyName").focus();
+      }
+      function closeModal() {
+        $("npKeyValue").textContent = "";
+        overlay.style.display = "none";
+      }
+      function showNewKey(name, key) {
+        $("npKeyShownName").textContent = name;
+        $("npKeyValue").textContent = key;
+        $("npKeyStep1").style.display = "none";
+        $("npKeyStep2").style.display = "";
+        overlay.style.display = "flex";
+      }
+
+      $("npKeyCancel").onclick = closeModal;
+      $("npKeyDone").onclick = closeModal;
+      $("npKeyCopy").onclick = async () => {
+        await navigator.clipboard.writeText($("npKeyValue").textContent);
+        $("npKeyCopy").textContent = "Copied!";
+        setTimeout(() => ($("npKeyCopy").textContent = "Copy"), 2000);
+      };
+      $("npKeyCreate").onclick = async () => {
+        const name = $("npKeyName").value.trim();
+        if (!name) return $("npKeyName").focus();
+        $("npKeyCreate").disabled = true;
+        await createKey(name);
+        $("npKeyCreate").disabled = false;
+        loadKeys();
+      };
+      $("npKeyName").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") $("npKeyCreate").click();
+      });
+
+      window.createKey = openModal;
+      loadKeys();
     </script>
   </body>
 </html>
