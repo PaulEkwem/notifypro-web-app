@@ -3,7 +3,7 @@
 //
 // Pay-per-send with OPay. Called by send.html when the customer picks
 // "Pay with OPay". Takes the same body as send-bulk-sms, works out the
-// price on the server, saves a pending_sends row and returns the OPay
+// price on the server (plus the same VAT and fee as a Monnify top-up), saves a pending_sends row and returns the OPay
 // checkout URL. opay-webhook sends the SMS once OPay confirms payment.
 //
 // Supabase secrets: OPAY_MERCHANT_ID, OPAY_PUBLIC_KEY, OPAY_SECRET_KEY,
@@ -11,7 +11,7 @@
 // return link after checkout).
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { buildSendList } from "../_shared/sms.ts";
+import { buildSendList, calcCharges } from "../_shared/sms.ts";
 import { createCashierOrder } from "../_shared/opay.ts";
 
 const CORS = {
@@ -46,6 +46,7 @@ Deno.serve(async (req) => {
     const built = buildSendList(body);
     if (built.error) return json({ error: built.error }, 400);
     const { sendList, isPersonalised, totalUnits, cost, senderId, campaignName } = built;
+    const { vat, fee, total: charged } = calcCharges(cost);
 
     const admin = createClient(
       Deno.env.get("SUPABASE_URL"),
@@ -63,6 +64,9 @@ Deno.serve(async (req) => {
       sender_id:       senderId,
       total_units:     totalUnits,
       cost_ngn:        cost,
+      vat_ngn:         vat,
+      fee_ngn:         fee,
+      charged_ngn:     charged,
       status:          "pending",
     });
     if (insertErr) {
@@ -74,7 +78,7 @@ Deno.serve(async (req) => {
     const opayData = await createCashierOrder({
       country:   "NG",
       reference,
-      amount:    { total: cost * 100, currency: "NGN" },   // kobo
+      amount:    { total: charged * 100, currency: "NGN" },   // kobo; SMS cost + VAT + fee
       returnUrl: `${siteUrl}/send?payment=opay&ref=${reference}`,
       cancelUrl: `${siteUrl}/send?payment=opay&ref=${reference}&cancelled=1`,
       callbackUrl: `${Deno.env.get("SUPABASE_URL")}/functions/v1/opay-webhook`,
@@ -99,7 +103,7 @@ Deno.serve(async (req) => {
       await admin.from("pending_sends").update({ opay_order_no: opayData.data.orderNo }).eq("opay_ref", reference);
     }
 
-    return json({ success: true, cashierUrl, reference, cost, units: totalUnits });
+    return json({ success: true, cashierUrl, reference, cost, vat, fee, charged, units: totalUnits });
 
   } catch (err) {
     console.error("create-opay-order error:", err);

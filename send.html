@@ -871,7 +871,8 @@ footer a { color: var(--accent); text-decoration: none; }
           style="width:100%;background:rgba(29,207,159,0.08);border:1.5px solid rgba(29,207,159,0.35);color:var(--text)">
           Pay <span id="p5OpayAmt">—</span> for this send with OPay →
         </button>
-        <div style="text-align:center;font-size:11px;color:var(--muted2);margin-top:8px">Pay just this send · No credits needed · Messages go out once OPay confirms</div>
+        <div id="p5OpayBreak" style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px"></div>
+        <div style="text-align:center;font-size:11px;color:var(--muted2);margin-top:4px">Pay just this send · No credits needed · Messages go out once OPay confirms</div>
       </div>
 
       <div id="p5SendErr" style="color:#ff4d6d;font-size:13px;margin-top:12px;text-align:center;display:none"></div>
@@ -1508,7 +1509,10 @@ async function populatePaymentStep() {
   document.getElementById('p5Recipients').textContent = n + ' contact' + (n !== 1 ? 's' : '');
   document.getElementById('p5Parts').textContent      = totalUnits + ' SMS unit' + (totalUnits !== 1 ? 's' : '');
   document.getElementById('p5SmsCost').textContent    = '₦' + _p5SmsCost.toLocaleString('en-NG');
-  document.getElementById('p5OpayAmt').textContent    = '₦' + _p5SmsCost.toLocaleString('en-NG');
+  const _opay = calcTopupFees(_p5SmsCost);
+  document.getElementById('p5OpayAmt').textContent    = '₦' + _opay.total.toLocaleString('en-NG');
+  document.getElementById('p5OpayBreak').textContent  =
+    '₦' + _p5SmsCost.toLocaleString('en-NG') + ' SMS + ₦' + _opay.vat.toLocaleString('en-NG') + ' VAT (7.5%) + ₦' + _opay.fee.toLocaleString('en-NG') + ' processing fee';
 
   // Show loading, hide both views
   document.getElementById('p5Loading').style.display    = 'block';
@@ -2025,7 +2029,7 @@ async function watchOpayOrder(sb, ref, cancelled) {
 
   while (true) {
     const { data: row, error } = await sb.from('pending_sends')
-      .select('status,total_sent,cost_ngn,refunded_ngn,send_list,error')
+      .select('status,total_sent,cost_ngn,charged_ngn,refunded_ngn,send_list,error')
       .eq('opay_ref', ref).maybeSingle();
 
     if (error || !row) {
@@ -2037,12 +2041,12 @@ async function watchOpayOrder(sb, ref, cancelled) {
 
     if (row.status === 'sent') {
       document.getElementById('opayReturn').style.display = 'none';
-      showSendSuccess(row.total_sent, row.cost_ngn - row.refunded_ngn);
+      showSendSuccess(row.total_sent, row.charged_ngn);
       return;
     }
     if (row.status === 'partial') {
       document.getElementById('opayReturn').style.display = 'none';
-      showSendSuccess(row.total_sent, row.cost_ngn - row.refunded_ngn);
+      showSendSuccess(row.total_sent, row.charged_ngn);
       document.getElementById('successSub').textContent =
         `${row.total_sent} of ${total} messages were sent. ${naira(row.refunded_ngn)} for the rest was added to your NotifyPro credits.`;
       return;

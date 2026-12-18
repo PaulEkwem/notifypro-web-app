@@ -20,7 +20,10 @@ CREATE TABLE IF NOT EXISTS public.pending_sends (
   campaign_name    text,
   sender_id        text,
   total_units      integer     NOT NULL CHECK (total_units > 0),
-  cost_ngn         integer     NOT NULL CHECK (cost_ngn > 0),  -- computed server-side, ₦6 per SMS unit
+  cost_ngn         integer     NOT NULL CHECK (cost_ngn > 0),  -- SMS cost, computed server-side, ₦6 per SMS unit
+  vat_ngn          integer     NOT NULL DEFAULT 0,             -- 7.5% VAT on cost_ngn
+  fee_ngn          integer     NOT NULL DEFAULT 0,             -- 1.5% processing fee, max ₦2,000
+  charged_ngn      integer     NOT NULL CHECK (charged_ngn >= cost_ngn),  -- what OPay charges: cost + VAT + fee
   status           text        NOT NULL DEFAULT 'pending'
                    CHECK (status IN ('pending', 'sending', 'sent', 'partial', 'failed', 'cancelled')),
   total_sent       integer     NOT NULL DEFAULT 0,

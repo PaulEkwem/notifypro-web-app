@@ -75,6 +75,13 @@ export function buildSendList(body) {
   };
 }
 
+// Same VAT and processing fee the Monnify top-up adds (send.html calcTopupFees).
+export function calcCharges(cost: number) {
+  const vat = Math.round(cost * 0.075);
+  const fee = Math.min(Math.round(cost * 0.015), 2000);
+  return { vat, fee, total: cost + vat + fee };
+}
+
 // Sends via Termii. Returns { totalSent, sentRecords, lastError }.
 export async function sendViaTermii(sendList, isPersonalised: boolean, from: string, apiKey: string) {
   let totalSent = 0;

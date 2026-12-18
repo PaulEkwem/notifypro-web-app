@@ -87,8 +87,8 @@ Deno.serve(async (req) => {
 
     const paidKobo = Number(statusRes.data.amount?.total);
     const currency = statusRes.data.amount?.currency;
-    if (currency !== "NGN" || paidKobo !== pending.cost_ngn * 100) {
-      console.error(`OPay amount mismatch for ${reference}: paid ${paidKobo} ${currency}, expected ${pending.cost_ngn * 100} NGN`);
+    if (currency !== "NGN" || paidKobo !== pending.charged_ngn * 100) {
+      console.error(`OPay amount mismatch for ${reference}: paid ${paidKobo} ${currency}, expected ${pending.charged_ngn * 100} NGN`);
       await admin.from("pending_sends")
         .update({ status: "failed", error: "Amount mismatch — contact support" })
         .eq("id", pending.id).eq("status", "pending");
@@ -115,8 +115,9 @@ Deno.serve(async (req) => {
   }
 });
 
-// Sends the paid-for SMS, logs the campaign, and credits the wallet
-// for anything that could not be sent so the customer never loses money.
+// Sends the paid-for SMS, logs the campaign, and credits the wallet with
+// the SMS cost of anything that could not be sent (VAT and fee are not
+// credited, the same as a Monnify top-up), so the customer never loses credit.
 async function deliver(admin, pending) {
   const userId   = pending.user_id;
   const sendList = pending.send_list;
