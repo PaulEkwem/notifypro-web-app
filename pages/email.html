@@ -1360,7 +1360,7 @@
             <label class="m-label">Send Time</label>
             <select class="m-select" id="sendTime" onchange="toggleSchedule(this.value)">
               <option value="now">Send Immediately</option>
-              <option value="schedule">Schedule for Later</option>
+              <option value="schedule" disabled>Schedule for Later (coming soon)</option>
             </select>
           </div>
           <div id="scheduleFields" style="display:none">
@@ -1380,9 +1380,9 @@
             <label class="m-label">Resend to Non-Openers</label>
             <div style="background:var(--bg3);border:1px solid var(--card-border);border-radius:var(--radius-sm);padding:12px 14px">
               <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer">
-                <input type="checkbox" id="resendEnabled" style="margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex-shrink:0" onchange="toggleResend(this.checked)">
+                <input type="checkbox" id="resendEnabled" disabled style="margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex-shrink:0" onchange="toggleResend(this.checked)">
                 <div>
-                  <div style="font-size:13px;font-weight:600;color:var(--text)">Automatically resend to contacts who don't open</div>
+                  <div style="font-size:13px;font-weight:600;color:var(--text)">Automatically resend to contacts who don't open <span style="font-size:10px;font-weight:500;color:var(--muted);margin-left:4px">Coming soon</span></div>
                   <div style="font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5">Recovers 10–25% more opens. <strong style="color:var(--accent)">Uses additional wallet credits — you approve before it sends.</strong></div>
                 </div>
               </label>
@@ -1623,7 +1623,7 @@
         const isLast = currentStep === 4;
         f.innerHTML = `
           <button class="btn-secondary" onclick="${isFirst ? 'closeModal()' : 'prevStep()'}">${isFirst ? 'Cancel' : '← Back'}</button>
-          <button class="btn-primary" onclick="${isLast ? 'sendCampaign()' : 'nextStep()'}">
+          <button class="btn-primary" id="modalPrimaryBtn" onclick="${isLast ? 'sendCampaign()' : 'nextStep()'}">
             ${isLast ? '🚀 Send Campaign' : 'Continue →'}
           </button>`;
       }
@@ -1651,75 +1651,141 @@
         if (currentStep > 1) { currentStep--; renderModal(); }
       }
 
-      function sendCampaign() {
+      function showToast(html, ok) {
+        const toast = document.createElement('div');
+        toast.style.cssText = `position:fixed;bottom:2rem;right:2rem;max-width:420px;background:${ok ? '#00e87a' : '#f87171'};color:${ok ? '#000' : '#fff'};padding:12px 20px;border-radius:8px;font-weight:700;font-size:14px;z-index:9999;box-shadow:0 4px 20px ${ok ? 'rgba(0,232,122,.3)' : 'rgba(248,113,113,.3)'}`;
+        toast.innerHTML = html;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), ok ? 5000 : 7000);
+      }
+
+      // Builds the HTML that goes to SES. {{merge_tags}} are kept as-is so SES fills them
+      // per recipient (SES escapes the values it inserts).
+      function buildSendHtml(subject, bodyText, fromName) {
+        if (savedEmailHtml) return savedEmailHtml;
+        const bodyHtml = '<p>' + escHtml(bodyText).replace(/\r?\n\r?\n/g, '</p><p>').replace(/\r?\n/g, '<br>') + '</p>';
+        const brand = escHtml(fromName);
+        return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;font-family:Arial,sans-serif;background:#f4f4f4">
+  <div style="max-width:600px;margin:0 auto;background:#fff;padding:28px 32px">
+    <div style="text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #eee">
+      <span style="font-size:22px;font-weight:800;color:#07090f">${brand}</span>
+    </div>
+    <h2 style="font-size:20px;color:#07090f;margin-bottom:14px">${escHtml(subject)}</h2>
+    <div style="font-size:14px;line-height:1.7;color:#333">${bodyHtml}</div>
+    <div style="margin-top:24px;padding-top:16px;border-top:1px solid #eee;font-size:11px;color:#999;text-align:center">
+      You received this email from <strong>${brand}</strong>.
+    </div>
+  </div></body></html>`;
+      }
+
+      let campaignSending = false;
+
+      async function sendCampaign() {
+        if (campaignSending) return;
         if (importedContacts.length === 0) {
-          const toast = document.createElement('div');
-          toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#f87171;color:#fff;padding:12px 20px;border-radius:8px;font-weight:700;font-size:14px;z-index:9999;box-shadow:0 4px 20px rgba(248,113,113,.3)';
-          toast.textContent = '⚠️ No recipients loaded. Please upload a CSV file first.';
-          document.body.appendChild(toast);
-          setTimeout(() => toast.remove(), 4000);
+          showToast('⚠️ No recipients loaded. Please upload a CSV file first.', false);
           // Take user back to Step 3
           currentStep = 3;
           renderModal();
           return;
         }
 
-        // Gather campaign info from saved form data
-        const resendEnabled  = document.getElementById('resendEnabled')?.checked || false;
-        const resendDays     = parseInt(document.getElementById('resendDays')?.value || '3');
-        const resendSubjType = document.getElementById('resendSubjectType')?.value || 'same';
-        const resendSubject  = resendSubjType === 'custom' ? (document.getElementById('resendSubjectText')?.value || null) : null;
-        const sendTime       = document.getElementById('sendTime')?.value || 'now';
-        const isScheduled    = sendTime === 'schedule';
-        const schedDate      = document.getElementById('schedDate')?.value || '';
-        const schedTime      = document.getElementById('schedTime')?.value || '';
-
         // Resolve campaign title: prefer what user typed, fall back to template name
         const campTitle   = savedFormData.campName?.trim()  || selectedTemplate?.name || 'New Campaign';
-        const campFrom    = savedFormData.fromName?.trim()  || 'Your Business';
-        const campSubject = savedFormData.subject?.trim()   || selectedTemplate?.subject || '—';
+        const fromName    = savedFormData.fromName?.trim()  || '';
+        const campFrom    = fromName || 'Your Business';
+        const campSubject = savedFormData.subject?.trim()   || selectedTemplate?.subject || '';
+        const bodyText    = savedFormData.emailBody || selectedTemplate?.body || '';
+        const replyTo     = savedFormData.replyTo?.trim()   || '';
         const campSub     = selectedTemplate?.tags?.[0]    || 'Campaign';
 
-        // Resolve sentAt / scheduled time
-        let sentAt;
-        if (isScheduled && schedDate && schedTime) {
-          sentAt = new Date(`${schedDate}T${schedTime}`).toLocaleString('en-NG', { dateStyle:'medium', timeStyle:'short' });
-        } else {
-          sentAt = new Date().toLocaleString('en-NG', { dateStyle:'medium', timeStyle:'short' });
+        if (!campSubject) {
+          showToast('⚠️ Add a subject line before sending.', false);
+          currentStep = 2; renderModal(); return;
+        }
+        if (!savedEmailHtml && !bodyText.trim()) {
+          showToast('⚠️ Write an email body or add a visual design before sending.', false);
+          currentStep = 2; renderModal(); return;
+        }
+        if (replyTo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyTo)) {
+          showToast('⚠️ Reply-To email doesn\u2019t look valid.', false);
+          currentStep = 2; renderModal(); return;
+        }
+
+        // Read the save-as-template choice before the modal closes
+        const saveAsTpl = document.getElementById('saveAsTemplateCheck')?.checked || false;
+        const tplName   = document.getElementById('templateSaveName')?.value?.trim() || campTitle;
+
+        const recipients = importedContacts.map(c => ({
+          email: c.email,
+          data:  { ...c, business_name: c.business_name || campFrom, from_name: campFrom },
+        }));
+
+        const btn = document.getElementById('modalPrimaryBtn');
+        const origLabel = btn ? btn.innerHTML : '';
+        campaignSending = true;
+        if (btn) { btn.disabled = true; btn.innerHTML = `Sending to ${recipients.length.toLocaleString('en-NG')}…`; }
+
+        let result;
+        try {
+          const { supabase } = await import('../assets/js/supabase-config.js');
+          const { data: { session } } = await supabase.auth.getSession();
+          if (!session?.access_token) { window.location.href = '../login.html'; return; }
+
+          const { data, error } = await supabase.functions.invoke('send-bulk-email', {
+            body: {
+              recipients,
+              subject:      campSubject,
+              htmlBody:     buildSendHtml(campSubject, bodyText, campFrom),
+              textBody:     savedEmailHtml ? '' : bodyText,
+              campaignName: campTitle,
+              fromName,
+              replyTo,
+            },
+          });
+          if (error) {
+            let msg = error.message || 'Send failed.';
+            try { const j = await error.context.json(); if (j?.error) msg = j.error; } catch (_) {}
+            throw new Error(msg);
+          }
+          if (!data?.success) throw new Error(data?.error || 'Send failed.');
+          result = data;
+        } catch (err) {
+          showToast(`❌ ${escHtml(err.message || 'Send failed.')}`, false);
+          return;
+        } finally {
+          campaignSending = false;
+          if (btn) { btn.disabled = false; btn.innerHTML = origLabel; }
         }
 
         const newCamp = {
-          id:            'c' + Date.now(),
+          id:            result.campaign_id || ('c' + Date.now()),
           title:         campTitle,
           sub:           campSub,
           fromName:      campFrom,
           subject:       campSubject,
-          body:          savedFormData.emailBody || selectedTemplate?.body || '',
+          body:          bodyText,
           emailHtml:     savedEmailHtml || '',
           builtFromTpl:  !!selectedTemplate,
           tplOrigin:     selectedTemplate?.name || null,
-          sentAt,
-          recipients:    importedContacts.length,
-          sent:          importedContacts.length > 0 ? importedContacts.length.toLocaleString('en-NG') : '—',
+          sentAt:        new Date().toLocaleString('en-NG', { dateStyle:'medium', timeStyle:'short' }),
+          recipients:    recipients.length,
+          sent:          result.sent.toLocaleString('en-NG'),
           open: '—', click: '—', bounce: '—', unsub: '—',
-          status:        isScheduled ? 'scheduled' : 'queued',
-          color:         isScheduled ? 'var(--accent3)' : '#a855f7',
+          status:        'sent',
+          color:         'var(--accent)',
           pct:           0,
-          resendEnabled,
-          resendStatus:  resendEnabled ? 'scheduled' : null,
-          resendDays,
-          resendSubject,
+          resendEnabled: false,
+          resendStatus:  null,
         };
 
         // ── Save as My Template if checkbox ticked ──
-        const saveAsTpl = document.getElementById('saveAsTemplateCheck')?.checked || false;
         if (saveAsTpl) {
-          const tplName = document.getElementById('templateSaveName')?.value?.trim() || campTitle;
           const tpl = {
             id:               'mt_' + Date.now(),
             name:             tplName,
             subject:          campSubject,
-            body:             savedFormData.emailBody || selectedTemplate?.body || '',
+            body:             bodyText,
             origin:           selectedTemplate ? selectedTemplate.name : null,
             hasDesign:        !!savedEmailHtml,
             savedEmailHtml:   savedEmailHtml || '',
@@ -1735,18 +1801,17 @@
         closeModal();
         // Reset to all filter and page 1 so the new campaign is visible
         renderCampaigns('all');
-        // Reset filter tab UI to "All"
         document.querySelectorAll('.filter-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
-
-        // Switch to Overview tab to show the campaign
         switchPageTab(document.querySelector('.page-tab'), 'overview');
 
-        // Toast
-        const toast = document.createElement('div');
-        toast.style.cssText = 'position:fixed;bottom:2rem;right:2rem;background:#00e87a;color:#000;padding:12px 20px;border-radius:8px;font-weight:700;font-size:14px;z-index:9999;box-shadow:0 4px 20px rgba(0,232,122,.3)';
-        toast.innerHTML = `✅ <strong>${newCamp.title}</strong> ${isScheduled ? 'scheduled' : 'queued'}!${saveAsTpl ? ' <span style="font-weight:400;opacity:.8">★ Saved to My Templates.</span>' : ' <span style="font-weight:400;opacity:.8">Click the card to track status.</span>'}`;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 4000);
+        if (typeof window.loadEmailStats === 'function') window.loadEmailStats();
+        const cost = Number(result.cost || 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+        showToast(
+          `✅ <strong>${escHtml(newCamp.title)}</strong>: ${result.sent.toLocaleString('en-NG')} sent` +
+          (result.failed ? `, ${result.failed.toLocaleString('en-NG')} failed (refunded)` : '') +
+          `. <span style="font-weight:400;opacity:.8">₦${cost} deducted.${saveAsTpl ? ' ★ Saved to My Templates.' : ''}</span>`,
+          true
+        );
       }
 
       function exportCampaigns() {}
@@ -2514,6 +2579,9 @@
     <script type="module">
       import { supabase } from "../assets/js/supabase-config.js";
 
+      // Wrapped in a function: a top-level `return` is a syntax error in a module,
+      // which stopped these stats from ever loading.
+      async function loadEmailStats() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
@@ -2565,6 +2633,9 @@
       if (rc && pRate !== null) rc.innerHTML = badge(parseFloat(rate), pRate, true);
       const spc = document.getElementById("statSpendChange");
       if (spc) spc.innerHTML = badge(spend, pSpend, true);
+      }
+      loadEmailStats();
+      window.loadEmailStats = loadEmailStats;
     </script>
   </body>
 </html>
