@@ -863,6 +863,16 @@ footer a { color: var(--accent); text-decoration: none; }
           Buy credits &amp; send →
         </button>
         <div style="text-align:center;font-size:11px;color:var(--muted2);margin-top:8px">🔒 Secured by Monnify · Card or bank transfer</div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin:1.25rem 0;color:var(--muted2);font-size:12px">
+          <div style="flex:1;height:1px;background:var(--border)"></div>or<div style="flex:1;height:1px;background:var(--border)"></div>
+        </div>
+        <button class="btn" id="p5OpayBtn" onclick="startOpayCheckout()"
+          style="width:100%;background:rgba(29,207,159,0.08);border:1.5px solid rgba(29,207,159,0.35);color:var(--text)">
+          Pay <span id="p5OpayAmt">—</span> for this send with OPay →
+        </button>
+        <div id="p5OpayBreak" style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px"></div>
+        <div style="text-align:center;font-size:11px;color:var(--muted2);margin-top:4px">Pay just this send · No credits needed · Messages go out once OPay confirms</div>
       </div>
 
       <div id="p5SendErr" style="color:#ff4d6d;font-size:13px;margin-top:12px;text-align:center;display:none"></div>
@@ -886,6 +896,17 @@ footer a { color: var(--accent); text-decoration: none; }
   </div>
 </div>
 
+
+<!-- OPAY RETURN SCREEN (shown when OPay sends the customer back) -->
+<div id="opayReturn" style="display:none;max-width:520px;margin:0 auto;padding:3rem 1.25rem 6rem;text-align:center">
+  <div id="opayReturnIcon" style="font-size:52px;margin-bottom:1.25rem">⏳</div>
+  <h2 id="opayReturnTitle" style="font-family:'Syne',sans-serif;font-size:clamp(22px,5vw,30px);font-weight:800;letter-spacing:-0.5px;margin-bottom:0.75rem">Confirming your OPay payment…</h2>
+  <p id="opayReturnSub" style="font-size:15px;color:var(--muted);margin-bottom:2rem">This usually takes a few seconds. Please keep this page open.</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button onclick="window.location.href='send.html'" style="background:none;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:14px;font-weight:500;padding:13px 28px;cursor:pointer;font-family:var(--font)">Start a new send</button>
+    <button onclick="window.location.href='pages/dashboard.html'" style="background:none;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:14px;font-weight:500;padding:13px 28px;cursor:pointer;font-family:var(--font)">Go to dashboard</button>
+  </div>
+</div>
 
 <!-- SUCCESS SCREEN (hidden, replaces step 3 content) -->
 <div id="sendSuccess" style="display:none;max-width:980px;margin:0 auto;padding:0 1.25rem 6rem">
@@ -930,6 +951,25 @@ footer a { color: var(--accent); text-decoration: none; }
     if (!data?.success) return { ok: false, error: data?.error || 'Something went wrong. Please try again or contact support.' };
     return { ok: true, sent: data.sent, cost: data.cost };
   };
+
+  // OPay pay-per-send: server prices the send and returns the checkout URL
+  window._createOpayOrder = async function (requestBody) {
+    const { data, error } = await supabase.functions.invoke('create-opay-order', { body: requestBody });
+    if (error) {
+      let msg = error.message;
+      try { msg = (await error.context.json()).error || msg; } catch (_) {}
+      return { ok: false, error: msg || 'Could not start OPay checkout. Please try again.' };
+    }
+    if (!data?.success) return { ok: false, error: data?.error || 'Could not start OPay checkout. Please try again.' };
+    return { ok: true, cashierUrl: data.cashierUrl, reference: data.reference };
+  };
+
+  // Back from OPay checkout: send?payment=opay&ref=...
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('payment') === 'opay' && params.get('ref')) {
+    window._opayReturnRef = params.get('ref');
+    watchOpayOrder(supabase, params.get('ref'), params.get('cancelled') === '1');
+  }
 </script>
 
 <script>
@@ -1469,6 +1509,10 @@ async function populatePaymentStep() {
   document.getElementById('p5Recipients').textContent = n + ' contact' + (n !== 1 ? 's' : '');
   document.getElementById('p5Parts').textContent      = totalUnits + ' SMS unit' + (totalUnits !== 1 ? 's' : '');
   document.getElementById('p5SmsCost').textContent    = '₦' + _p5SmsCost.toLocaleString('en-NG');
+  const _opay = calcTopupFees(_p5SmsCost);
+  document.getElementById('p5OpayAmt').textContent    = '₦' + _opay.total.toLocaleString('en-NG');
+  document.getElementById('p5OpayBreak').textContent  =
+    '₦' + _p5SmsCost.toLocaleString('en-NG') + ' SMS + ₦' + _opay.vat.toLocaleString('en-NG') + ' VAT (7.5%) + ₦' + _opay.fee.toLocaleString('en-NG') + ' processing fee';
 
   // Show loading, hide both views
   document.getElementById('p5Loading').style.display    = 'block';
@@ -1907,6 +1951,129 @@ async function initiateMonnifyTopupAndSend() {
   }
 }
 
+// Build request body — personalised if tokens are used, bulk uniform otherwise.
+// Same shape for send-bulk-sms (wallet) and create-opay-order (pay per send).
+function buildSendRequestBody() {
+  const msg  = document.getElementById('msgBody').value;
+  const used = getUsedTokens();
+  if (used.length > 0 && contacts.length > 0) {
+    const messages = contacts.map(c => {
+      let personalMsg = msg;
+      used.forEach(key => {
+        const val = c.fields?.[key] || '';
+        personalMsg = personalMsg.split('[' + key + ']').join(val);
+      });
+      return { to: c.num, message: personalMsg };
+    });
+    return {
+      messages,
+      campaignName: 'Personalised SMS – ' + new Date().toLocaleDateString('en-NG'),
+    };
+  }
+  return {
+    recipients:   contacts.map(c => c.num),
+    message:      msg,
+    campaignName: 'SMS Send – ' + new Date().toLocaleDateString('en-NG'),
+  };
+}
+
+// ── OPay pay-per-send ──
+async function startOpayCheckout() {
+  const btn   = document.getElementById('p5OpayBtn');
+  const errEl = document.getElementById('p5SendErr');
+  errEl.style.display = 'none';
+
+  const sb = window._supabase;
+  if (!sb || !window._createOpayOrder) {
+    errEl.textContent = 'Page not ready. Please refresh and try again.';
+    errEl.style.display = 'block';
+    return;
+  }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { goToStep(4); return; }
+
+  const label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = 'Opening OPay…';
+
+  const result = await window._createOpayOrder(buildSendRequestBody());
+  if (!result.ok) {
+    btn.disabled = false;
+    btn.innerHTML = label;
+    errEl.textContent = result.error;
+    errEl.style.display = 'block';
+    return;
+  }
+  window.location.href = result.cashierUrl;
+}
+
+async function watchOpayOrder(sb, ref, cancelled) {
+  document.querySelector('.wizard').style.display = 'none';
+  document.getElementById('opayReturn').style.display = 'block';
+
+  const setView = (icon, title, sub) => {
+    document.getElementById('opayReturnIcon').textContent  = icon;
+    document.getElementById('opayReturnTitle').textContent = title;
+    document.getElementById('opayReturnSub').textContent   = sub;
+  };
+  const naira = n => '₦' + Number(n || 0).toLocaleString('en-NG');
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    setView('🔒', 'Please log in to see this payment', 'Log in with the account you paid from, then open this page again. Reference: ' + ref);
+    return;
+  }
+
+  const started = Date.now();
+  const TIMEOUT = 3 * 60 * 1000;
+
+  while (true) {
+    const { data: row, error } = await sb.from('pending_sends')
+      .select('status,total_sent,cost_ngn,charged_ngn,refunded_ngn,send_list,error')
+      .eq('opay_ref', ref).maybeSingle();
+
+    if (error || !row) {
+      setView('❓', 'We could not find this payment', 'If you were charged, contact support with reference ' + ref + '.');
+      return;
+    }
+
+    const total = Array.isArray(row.send_list) ? row.send_list.length : 0;
+
+    if (row.status === 'sent') {
+      document.getElementById('opayReturn').style.display = 'none';
+      showSendSuccess(row.total_sent, row.charged_ngn);
+      return;
+    }
+    if (row.status === 'partial') {
+      document.getElementById('opayReturn').style.display = 'none';
+      showSendSuccess(row.total_sent, row.charged_ngn);
+      document.getElementById('successSub').textContent =
+        `${row.total_sent} of ${total} messages were sent. ${naira(row.refunded_ngn)} for the rest was added to your NotifyPro credits.`;
+      return;
+    }
+    if (row.status === 'failed') {
+      setView('⚠️', 'Your messages were not sent',
+        row.refunded_ngn > 0
+          ? `${naira(row.refunded_ngn)} was added to your NotifyPro credits, so you can send again without paying twice.`
+          : (row.error || 'The payment did not go through.') + ' Reference: ' + ref);
+      return;
+    }
+    if (row.status === 'sending') {
+      setView('🚀', 'Payment confirmed. Sending your messages…', `Sending to ${total} contact${total !== 1 ? 's' : ''}. This page updates by itself.`);
+    } else if (cancelled) {
+      setView('↩️', 'Payment cancelled', 'Nothing was charged. You can start a new send whenever you are ready.');
+      return;
+    }
+
+    if (Date.now() - started > TIMEOUT) {
+      setView('⏳', 'Still waiting for OPay',
+        'If you completed the payment, your messages will go out as soon as OPay confirms it. Check Logs on your dashboard in a few minutes. Reference: ' + ref);
+      return;
+    }
+    await new Promise(r => setTimeout(r, 3000));
+  }
+}
+
 async function executeSend(session, btn) {
   const errEl = document.getElementById('p5SendErr');
   const msg   = document.getElementById('msgBody').value;
@@ -1914,29 +2081,7 @@ async function executeSend(session, btn) {
   const activeErrEl = document.getElementById('p5TopupSendErr') || errEl;
 
   try {
-    // Build request body — personalised if tokens are used, bulk uniform otherwise
-    const used = getUsedTokens();
-    let requestBody;
-    if (used.length > 0 && contacts.length > 0) {
-      const messages = contacts.map(c => {
-        let personalMsg = msg;
-        used.forEach(key => {
-          const val = c.fields?.[key] || '';
-          personalMsg = personalMsg.split('[' + key + ']').join(val);
-        });
-        return { to: c.num, message: personalMsg };
-      });
-      requestBody = {
-        messages,
-        campaignName: 'Personalised SMS – ' + new Date().toLocaleDateString('en-NG'),
-      };
-    } else {
-      requestBody = {
-        recipients:   contacts.map(c => c.num),
-        message:      msg,
-        campaignName: 'SMS Send – ' + new Date().toLocaleDateString('en-NG'),
-      };
-    }
+    const requestBody = buildSendRequestBody();
 
     // Delegate the actual fetch to the module script (same pattern as bulk-sms.html)
     if (!window._doSend) throw new Error('Page not ready. Please refresh and try again.');
