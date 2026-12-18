@@ -158,9 +158,8 @@ window.verifyOtp = async function () {
       business_name: document.getElementById('bizName').value.trim(),
       phone:         document.getElementById('phone').value.trim(),
       industry:      document.getElementById('industry').value,
-      use_case:      document.getElementById('useCase').value,
-      plan,
-      sms_limit:     PLAN_LIMITS[plan] ?? 5000,
+      // plan / sms_limit use the database defaults (starter, 5000).
+      // Users can't set them from the browser.
     }).eq('id', data.user.id);
   }
 

@@ -253,68 +253,55 @@
                 </div>
                 <div class="card">
                   <div class="avatar-wrap" style="margin-bottom: 1.5rem">
-                    <div class="avatar-large" id="settingsAvatar">EO</div>
+                    <div class="avatar-large" id="settingsAvatar">··</div>
                     <div>
                       <div
+                        id="settingsName"
                         style="
                           font-family: var(--font-display);
                           font-size: 16px;
                           font-weight: 700;
                         "
                       >
-                        Emeka Okafor
+                        Loading…
                       </div>
-                      <div class="text-muted text-sm">
-                        Member since Jan 2026
-                      </div>
-                      <button
-                        class="btn-secondary text-sm mt-sm"
-                        onclick="changeAvatar()"
-                      >
-                        Change Photo
-                      </button>
+                      <div class="text-muted text-sm" id="settingsSince"></div>
                     </div>
                   </div>
                   <div class="form-row-2">
                     <div class="form-group">
-                      <label>First Name</label
-                      ><input class="form-control" type="text" value="Emeka" />
+                      <label for="pfFirst">First Name</label
+                      ><input class="form-control" type="text" id="pfFirst" maxlength="60" />
                     </div>
                     <div class="form-group">
-                      <label>Last Name</label
-                      ><input class="form-control" type="text" value="Okafor" />
+                      <label for="pfLast">Last Name</label
+                      ><input class="form-control" type="text" id="pfLast" maxlength="60" />
                     </div>
                   </div>
                   <div class="form-group">
-                    <label>Email Address</label
-                    ><input
-                      class="form-control"
-                      type="email"
-                      value="emeka.okafor@okaforventures.ng"
-                    />
+                    <label for="pfEmail">Email Address</label
+                    ><input class="form-control" type="email" id="pfEmail" disabled />
+                    <div class="form-hint">
+                      To change your sign-in email, contact support@notifypro.ng.
+                    </div>
                   </div>
                   <div class="form-group">
-                    <label>Phone Number</label
-                    ><input
-                      class="form-control"
-                      type="tel"
-                      value="+234 803 456 7890"
-                    />
+                    <label for="pfPhone">Phone Number</label
+                    ><input class="form-control" type="tel" id="pfPhone" maxlength="20" placeholder="+234 803 456 7890" />
                   </div>
                   <div class="form-group">
-                    <label>Timezone</label>
-                    <select class="form-control">
-                      <option selected>Africa/Lagos (WAT, UTC+1)</option>
-                      <option>Africa/Abidjan (GMT, UTC+0)</option>
-                      <option>Europe/London (BST, UTC+1)</option>
+                    <label for="pfTimezone">Timezone</label>
+                    <select class="form-control" id="pfTimezone">
+                      <option value="Africa/Lagos">Africa/Lagos (WAT, UTC+1)</option>
+                      <option value="Africa/Abidjan">Africa/Abidjan (GMT, UTC+0)</option>
+                      <option value="Europe/London">Europe/London (UK time)</option>
                     </select>
                   </div>
-                  <button class="btn-primary" onclick="saveProfile()">
+                  <button class="btn-primary" id="saveProfileBtn" onclick="saveProfile()">
                     Save Changes
                   </button>
                 </div>
               </div>
-
               <!-- BUSINESS -->
               <div class="settings-panel" id="panel-business">
                 <div class="panel-header">
@@ -323,26 +310,18 @@
                 </div>
                 <div class="card">
                   <div class="form-group">
-                    <label>Business Name</label
-                    ><input
-                      class="form-control"
-                      type="text"
-                      value="Okafor Ventures Ltd"
-                    />
+                    <label for="bzName">Business Name</label
+                    ><input class="form-control" type="text" id="bzName" maxlength="120" />
                   </div>
                   <div class="form-row-2">
                     <div class="form-group">
-                      <label>RC Number (CAC)</label
-                      ><input
-                        class="form-control"
-                        type="text"
-                        value="RC-1234567"
-                        placeholder="e.g. RC-1234567"
-                      />
+                      <label for="bzRc">RC Number (CAC)</label
+                      ><input class="form-control" type="text" id="bzRc" maxlength="20" placeholder="e.g. RC-1234567" />
                     </div>
                     <div class="form-group">
-                      <label>Industry</label>
-                      <select class="form-control">
+                      <label for="bzIndustry">Industry</label>
+                      <select class="form-control" id="bzIndustry">
+                        <option value="">Select industry</option>
                         <option>Retail / E-commerce</option>
                         <option>Financial Services</option>
                         <option>Healthcare</option>
@@ -354,63 +333,30 @@
                     </div>
                   </div>
                   <div class="form-group">
-                    <label>Business Address</label
-                    ><input
-                      class="form-control"
-                      type="text"
-                      value="14 Aba Road, Port Harcourt, Rivers State"
-                    />
+                    <label for="bzAddress">Business Address</label
+                    ><input class="form-control" type="text" id="bzAddress" maxlength="200" />
                   </div>
                   <div class="form-row-2">
                     <div class="form-group">
-                      <label>State</label>
-                      <select class="form-control">
-                        <option>Rivers State</option>
-                        <option>Lagos State</option>
-                        <option>Abuja (FCT)</option>
-                        <option>Kano State</option>
-                        <option>Oyo State</option>
+                      <label for="bzState">State</label>
+                      <select class="form-control" id="bzState">
+                        <option value="">Select state</option>
                       </select>
                     </div>
                     <div class="form-group">
-                      <label>Business Phone</label
-                      ><input
-                        class="form-control"
-                        type="tel"
-                        value="+234 803 456 7890"
-                      />
+                      <label for="bzPhone">Business Phone</label
+                      ><input class="form-control" type="tel" id="bzPhone" maxlength="20" />
                     </div>
                   </div>
                   <div class="form-group">
-                    <label>Website</label
-                    ><input
-                      class="form-control"
-                      type="url"
-                      value="https://okaforventures.ng"
-                      placeholder="https://yourbusiness.ng"
-                    />
+                    <label for="bzWebsite">Website</label
+                    ><input class="form-control" type="url" id="bzWebsite" maxlength="200" placeholder="https://yourbusiness.ng" />
                   </div>
-                  <div
-                    style="
-                      background: rgba(0, 232, 122, 0.05);
-                      border: 1px solid rgba(0, 232, 122, 0.15);
-                      border-radius: var(--radius-sm);
-                      padding: 0.85rem 1rem;
-                      font-size: 12px;
-                      color: var(--muted);
-                      margin-bottom: 1.2rem;
-                    "
-                  >
-                    ✅
-                    <strong style="color: var(--text)">KYC Verified</strong> —
-                    Your business is verified. CAC documents approved.
-                  </div>
-                  <button class="btn-primary" onclick="saveBusiness()">
+                  <button class="btn-primary" id="saveBusinessBtn" onclick="saveBusiness()">
                     Save Business Info
                   </button>
                 </div>
               </div>
-
               <!-- SENDER IDs -->
               <div class="settings-panel" id="panel-senderids">
                 <div class="panel-header">
@@ -430,10 +376,10 @@
                     "
                   >
                     ⚠️ Sender IDs must be approved by NCC and take 1–3 business
-                    days. Max 11 characters.
+                    days. 3 to 11 characters.
                   </div>
                   <div class="card-title" style="margin-bottom: 0.85rem">
-                    Active Sender IDs
+                    Your Sender IDs
                   </div>
                   <div
                     style="
@@ -444,42 +390,14 @@
                     "
                     id="senderIdList"
                   >
-                    <div class="sender-id-chip">
-                      NotifyPro
-                      <button onclick="removeSenderId(this)" title="Remove">
-                        ×
-                      </button>
-                    </div>
-                    <div class="sender-id-chip">
-                      OkaforBiz
-                      <button onclick="removeSenderId(this)" title="Remove">
-                        ×
-                      </button>
-                    </div>
-                    <div
-                      class="sender-id-chip"
-                      style="
-                        border-color: rgba(255, 184, 0, 0.3);
-                        color: var(--accent3);
-                      "
-                    >
-                      FlashSales
-                      <span
-                        style="
-                          font-size: 10px;
-                          color: var(--accent3);
-                          margin-left: 4px;
-                        "
-                        >Pending</span
-                      >
-                    </div>
+                    <span class="text-muted text-sm">Loading…</span>
                   </div>
                   <div class="card-title" style="margin-bottom: 0.75rem">
                     Request New Sender ID
                   </div>
                   <div class="form-row-2">
                     <div class="form-group">
-                      <label>Sender Name</label>
+                      <label for="newSenderId">Sender Name</label>
                       <input
                         class="form-control"
                         type="text"
@@ -488,25 +406,24 @@
                         maxlength="11"
                       />
                       <div class="form-hint">
-                        Max 11 characters, letters and numbers only
+                        3 to 11 characters, letters, numbers and spaces only
                       </div>
                     </div>
                     <div class="form-group">
-                      <label>Use Case</label>
-                      <select class="form-control">
+                      <label for="newSenderUse">Use Case</label>
+                      <select class="form-control" id="newSenderUse">
                         <option>Promotions</option>
-                        <option>Transactional</option>
+                        <option selected>Transactional</option>
                         <option>OTP</option>
                         <option>Customer Service</option>
                       </select>
                     </div>
                   </div>
-                  <button class="btn-primary" onclick="requestSenderId()">
+                  <button class="btn-primary" id="senderBtn" onclick="requestSenderId()">
                     Submit for Approval
                   </button>
                 </div>
               </div>
-
               <!-- NOTIFICATIONS -->
               <div class="settings-panel" id="panel-notifications">
                 <div class="panel-header">
@@ -523,7 +440,7 @@
                       <p>Get notified when a campaign finishes sending</p>
                     </div>
                     <label class="toggle"
-                      ><input type="checkbox" checked /><span
+                      ><input type="checkbox" data-pref="campaign_completed" /><span
                         class="toggle-slider"
                       ></span
                     ></label>
@@ -534,7 +451,7 @@
                       <p>Alert when delivery rate drops below 90%</p>
                     </div>
                     <label class="toggle"
-                      ><input type="checkbox" checked /><span
+                      ><input type="checkbox" data-pref="delivery_failures" /><span
                         class="toggle-slider"
                       ></span
                     ></label>
@@ -545,7 +462,7 @@
                       <p>Alert when balance drops below ₦5,000</p>
                     </div>
                     <label class="toggle"
-                      ><input type="checkbox" checked /><span
+                      ><input type="checkbox" data-pref="low_balance" /><span
                         class="toggle-slider"
                       ></span
                     ></label>
@@ -556,7 +473,7 @@
                       <p>Receive a monthly usage and cost summary</p>
                     </div>
                     <label class="toggle"
-                      ><input type="checkbox" /><span
+                      ><input type="checkbox" data-pref="monthly_summary" /><span
                         class="toggle-slider"
                       ></span
                     ></label>
@@ -571,7 +488,7 @@
                       <p>Alert on unusual API usage patterns</p>
                     </div>
                     <label class="toggle"
-                      ><input type="checkbox" checked /><span
+                      ><input type="checkbox" data-pref="api_key_access" /><span
                         class="toggle-slider"
                       ></span
                     ></label>
@@ -582,20 +499,20 @@
                       <p>Notify when a new device logs in</p>
                     </div>
                     <label class="toggle"
-                      ><input type="checkbox" checked /><span
+                      ><input type="checkbox" data-pref="new_device_login" /><span
                         class="toggle-slider"
                       ></span
                     ></label>
                   </div>
                   <button
                     class="btn-primary mt-md"
+                    id="saveNotifBtn"
                     onclick="saveNotifications()"
                   >
                     Save Preferences
                   </button>
                 </div>
               </div>
-
               <!-- BILLING -->
               <div class="settings-panel" id="panel-billing">
                 <div class="panel-header">
@@ -614,14 +531,11 @@
                     >
                       Current Plan
                     </div>
-                    <div class="plan-name-big">Business</div>
-                    <div class="text-sm text-muted">
-                      ₦25,000/month · 30,000 SMS included · Renews Apr 1, 2026
-                    </div>
+                    <div class="plan-name-big" id="billPlan">—</div>
+                    <div class="text-sm text-muted" id="billPlanUsage"></div>
                   </div>
                   <div style="display: flex; gap: 8px">
-                    <button class="btn-secondary">Downgrade</button>
-                    <button class="btn-primary">Upgrade →</button>
+                    <a class="btn-primary" href="mailto:support@notifypro.ng?subject=Change%20my%20NotifyPro%20plan">Change Plan →</a>
                   </div>
                 </div>
                 <div class="card">
@@ -635,7 +549,6 @@
                       justify-content: space-between;
                       flex-wrap: wrap;
                       gap: 1rem;
-                      margin-bottom: 1.2rem;
                     "
                   >
                     <div>
@@ -643,12 +556,11 @@
                       <div
                         class="font-display fw-bold text-green"
                         style="font-size: 32px; letter-spacing: -1px"
+                        id="billBalance"
                       >
-                        ₦47,500
+                        ₦0
                       </div>
-                      <div class="text-sm text-muted">
-                        ≈ 11,875 SMS remaining at ₦6/SMS
-                      </div>
+                      <div class="text-sm text-muted" id="billSmsLeft"></div>
                     </div>
                     <button
                       class="btn-primary"
@@ -658,54 +570,16 @@
                       + Top Up Wallet
                     </button>
                   </div>
-                  <div class="form-group">
-                    <label>Auto Top-Up</label>
-                    <select class="form-control">
-                      <option>Disabled</option>
-                      <option>
-                        When balance drops below ₦5,000 — add ₦20,000
-                      </option>
-                      <option>
-                        When balance drops below ₦10,000 — add ₦50,000
-                      </option>
-                      <option>
-                        When balance drops below ₦20,000 — add ₦100,000
-                      </option>
-                    </select>
-                    <div class="form-hint">
-                      Auto top-up charges your saved payment method
-                      automatically.
-                    </div>
-                  </div>
                 </div>
                 <div class="card">
                   <div class="card-header">
-                    <div class="card-title">Invoice History</div>
-                    <a class="card-action">Download All</a>
+                    <div class="card-title">Recent Wallet Activity</div>
                   </div>
-                  <div>
-                    <div class="invoice-row">
-                      <span>March 2026</span
-                      ><span class="text-muted text-sm">Business Plan</span
-                      ><span class="text-green fw-bold">₦25,000</span
-                      ><button class="btn-secondary text-sm">PDF</button>
-                    </div>
-                    <div class="invoice-row">
-                      <span>February 2026</span
-                      ><span class="text-muted text-sm">Business Plan</span
-                      ><span class="text-green fw-bold">₦25,000</span
-                      ><button class="btn-secondary text-sm">PDF</button>
-                    </div>
-                    <div class="invoice-row">
-                      <span>January 2026</span
-                      ><span class="text-muted text-sm">Starter Plan</span
-                      ><span class="text-green fw-bold">₦5,000</span
-                      ><button class="btn-secondary text-sm">PDF</button>
-                    </div>
+                  <div id="billHistory">
+                    <div class="text-muted text-sm">Loading…</div>
                   </div>
                 </div>
               </div>
-
               <!-- SECURITY -->
               <div class="settings-panel" id="panel-security">
                 <div class="panel-header">
@@ -717,32 +591,38 @@
                     Change Password
                   </div>
                   <div class="form-group">
-                    <label>Current Password</label
+                    <label for="pwCurrent">Current Password</label
                     ><input
                       class="form-control"
                       type="password"
+                      id="pwCurrent"
+                      autocomplete="current-password"
                       placeholder="Enter current password"
                     />
                   </div>
                   <div class="form-row-2">
                     <div class="form-group">
-                      <label>New Password</label
+                      <label for="pwNew">New Password</label
                       ><input
                         class="form-control"
                         type="password"
+                        id="pwNew"
+                        autocomplete="new-password"
                         placeholder="Min. 8 characters"
                       />
                     </div>
                     <div class="form-group">
-                      <label>Confirm Password</label
+                      <label for="pwConfirm">Confirm Password</label
                       ><input
                         class="form-control"
                         type="password"
+                        id="pwConfirm"
+                        autocomplete="new-password"
                         placeholder="Repeat new password"
                       />
                     </div>
                   </div>
-                  <button class="btn-primary" onclick="changePassword()">
+                  <button class="btn-primary" id="pwBtn" onclick="changePassword()">
                     Update Password
                   </button>
                 </div>
@@ -753,21 +633,10 @@
                   <div class="toggle-wrap">
                     <div class="toggle-info">
                       <h4>Authenticator App (TOTP)</h4>
-                      <p>Use Google Authenticator or Authy</p>
+                      <p>Coming soon</p>
                     </div>
-                    <label class="toggle"
-                      ><input type="checkbox" checked /><span
-                        class="toggle-slider"
-                      ></span
-                    ></label>
-                  </div>
-                  <div class="toggle-wrap">
-                    <div class="toggle-info">
-                      <h4>SMS Verification</h4>
-                      <p>Receive a code on +234 803 XXX XXXX</p>
-                    </div>
-                    <label class="toggle"
-                      ><input type="checkbox" /><span
+                    <label class="toggle" style="opacity: 0.4"
+                      ><input type="checkbox" disabled /><span
                         class="toggle-slider"
                       ></span
                     ></label>
@@ -775,32 +644,23 @@
                 </div>
                 <div class="card">
                   <div class="card-header">
-                    <div class="card-title">Active Sessions</div>
-                    <button class="btn-danger text-sm" onclick="revokeAll()">
-                      Revoke All
-                    </button>
+                    <div class="card-title">Sessions</div>
                   </div>
-                  <div>
-                    <div class="invoice-row">
-                      <span>🖥️ Chrome — Windows</span
-                      ><span class="text-muted text-sm">Lagos · Current</span
-                      ><span class="status-pill active">Active</span>
-                    </div>
-                    <div class="invoice-row">
-                      <span>📱 Safari — iPhone</span
-                      ><span class="text-muted text-sm"
-                        >Port Harcourt · 2h ago</span
-                      ><button
-                        class="btn-danger text-sm"
-                        onclick="revokeSession(this)"
-                      >
-                        Revoke
-                      </button>
-                    </div>
+                  <div class="invoice-row">
+                    <span id="currentDevice">This device</span
+                    ><span class="text-muted text-sm">Current</span
+                    ><span class="status-pill active">Active</span>
+                  </div>
+                  <div class="invoice-row">
+                    <span class="text-sm text-muted" style="flex: 1"
+                      >Signed in on another phone or computer? Sign those out
+                      without signing out here.</span
+                    ><button class="btn-danger text-sm" onclick="revokeAll()">
+                      Sign Out Other Devices
+                    </button>
                   </div>
                 </div>
               </div>
-
               <!-- DANGER ZONE -->
               <div class="settings-panel" id="panel-danger">
                 <div class="panel-header">
@@ -811,27 +671,16 @@
                   <div class="danger-action">
                     <div>
                       <div style="font-size: 14px; font-weight: 600">
-                        Pause Account
-                      </div>
-                      <div class="text-sm text-muted">
-                        Temporarily disable all outgoing messages
-                      </div>
-                    </div>
-                    <button class="btn-danger" onclick="dangerAction('pause')">
-                      Pause Account
-                    </button>
-                  </div>
-                  <div class="danger-action">
-                    <div>
-                      <div style="font-size: 14px; font-weight: 600">
                         Export All Data
                       </div>
                       <div class="text-sm text-muted">
-                        Download a full copy of your account data
+                        Download your profile, contacts, campaigns and wallet
+                        history as a JSON file
                       </div>
                     </div>
                     <button
                       class="btn-secondary"
+                      id="exportBtn"
                       onclick="dangerAction('export')"
                     >
                       Export Data
@@ -849,13 +698,17 @@
                         Delete Account
                       </div>
                       <div class="text-sm text-muted">
-                        Permanently delete your account and all data. This
-                        cannot be undone.
+                        Permanently delete your account and all data. Email
+                        support@notifypro.ng from your account email and we'll
+                        confirm before deleting.
                       </div>
                     </div>
-                    <button class="btn-danger" onclick="dangerAction('delete')">
-                      Delete Account
-                    </button>
+                    <a
+                      class="btn-danger"
+                      href="mailto:support@notifypro.ng?subject=Delete%20my%20NotifyPro%20account"
+                    >
+                      Request Deletion
+                    </a>
                   </div>
                 </div>
               </div>
@@ -886,60 +739,337 @@
         btn.classList.add("active");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-      function saveProfile() {
-        showToast("Profile saved successfully ✓");
-      }
-      function saveBusiness() {
-        showToast("Business info saved ✓");
-      }
-      function saveNotifications() {
-        showToast("Notification preferences saved ✓");
-      }
-      function changePassword() {
-        showToast("Password updated ✓");
-      }
-      function revokeAll() {
-        if (confirm("Revoke all sessions? You will be logged out everywhere."))
-          showToast("All sessions revoked");
-      }
-      function revokeSession(btn) {
-        btn.closest(".invoice-row").remove();
-        showToast("Session revoked");
-      }
-      function topUp() {
-        alert("Redirect to payment gateway — connect Paystack/Flutterwave");
-      }
-      function changeAvatar() {
-        alert("Avatar upload — connect to backend");
-      }
-      function requestSenderId() {
-        const v = document.getElementById("newSenderId").value.trim();
-        if (!v || v.length > 11) {
-          alert("Enter a valid sender ID (max 11 chars)");
-          return;
-        }
-        showToast(`"${v}" submitted for NCC approval`);
-        document.getElementById("newSenderId").value = "";
-      }
-      function removeSenderId(btn) {
-        if (confirm("Remove this sender ID?"))
-          btn.closest(".sender-id-chip").remove();
-      }
-      function dangerAction(a) {
-        if (a === "delete") {
-          if (prompt("Type DELETE to confirm") !== "DELETE") return;
-        }
-        alert(`${a.toUpperCase()} — connect to backend`);
-      }
 
-      function showToast(msg) {
+      function showToast(msg, isError) {
         const t = document.createElement("div");
         t.style.cssText =
-          "position:fixed;bottom:2rem;right:2rem;background:var(--bg2);border:1px solid rgba(0,232,122,0.3);border-radius:var(--radius-md);padding:12px 20px;font-size:13px;font-weight:500;color:var(--text);z-index:999;animation:fadeUp 0.3s ease;box-shadow:0 8px 32px rgba(0,0,0,0.3)";
+          "position:fixed;bottom:2rem;right:2rem;background:var(--bg2);border:1px solid " +
+          (isError ? "rgba(255,77,109,0.4)" : "rgba(0,232,122,0.3)") +
+          ";border-radius:var(--radius-md);padding:12px 20px;font-size:13px;font-weight:500;color:var(--text);z-index:999;animation:fadeUp 0.3s ease;box-shadow:0 8px 32px rgba(0,0,0,0.3)";
         t.textContent = msg;
         document.body.appendChild(t);
-        setTimeout(() => t.remove(), 3000);
+        setTimeout(() => t.remove(), 3500);
       }
+
+      function topUp() {
+        if (window.openTopUp) window.openTopUp();
+      }
+    </script>
+    <script type="module">
+      import { supabase } from "../assets/js/supabase-config.js";
+
+      const $ = (id) => document.getElementById(id);
+      const val = (id) => $(id).value.trim();
+      const naira = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
+      const RATE_PER_SMS = 6; // matches send-bulk-sms
+      const PLAN_LABEL = { starter: "Starter", business: "Business", enterprise: "Enterprise" };
+      const NG_STATES = [
+        "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno",
+        "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT (Abuja)", "Gombe",
+        "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos",
+        "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto",
+        "Taraba", "Yobe", "Zamfara",
+      ];
+      $("bzState").insertAdjacentHTML(
+        "beforeend",
+        NG_STATES.map((s) => `<option>${s}</option>`).join(""),
+      );
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not signed in");
+      const user = session.user;
+      let profile = {};
+
+      function setSelect(id, value) {
+        const el = $(id);
+        if (!value) return;
+        if (![...el.options].some((o) => (o.value || o.text) === value)) {
+          el.insertAdjacentHTML("beforeend", `<option></option>`);
+          el.lastElementChild.textContent = value;
+        }
+        el.value = value;
+      }
+
+      async function withBusy(btnId, fn) {
+        const btn = $(btnId);
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Saving…";
+        try {
+          await fn();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      }
+
+      // ── Load profile ─────────────────────────────────────────
+      async function loadProfile() {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (error) return showToast("Couldn't load your profile: " + error.message, true);
+        profile = data || {};
+
+        const fullName =
+          [profile.first_name, profile.last_name].filter(Boolean).join(" ") || user.email;
+        $("settingsName").textContent = fullName;
+        $("settingsAvatar").textContent = fullName
+          .split(/\s+/).map((n) => n[0]).join("").toUpperCase().slice(0, 2);
+        if (profile.created_at) {
+          $("settingsSince").textContent =
+            "Member since " +
+            new Date(profile.created_at).toLocaleDateString("en-NG", { month: "short", year: "numeric" });
+        }
+
+        $("pfFirst").value = profile.first_name || "";
+        $("pfLast").value = profile.last_name || "";
+        $("pfEmail").value = profile.email || user.email;
+        $("pfPhone").value = profile.phone || "";
+        setSelect("pfTimezone", profile.timezone || "Africa/Lagos");
+
+        $("bzName").value = profile.business_name || "";
+        $("bzRc").value = profile.rc_number || "";
+        setSelect("bzIndustry", profile.industry);
+        $("bzAddress").value = profile.business_address || "";
+        setSelect("bzState", profile.business_state);
+        $("bzPhone").value = profile.business_phone || "";
+        $("bzWebsite").value = profile.website || "";
+
+        const prefs = profile.notification_prefs || {};
+        document.querySelectorAll("[data-pref]").forEach((el) => {
+          el.checked = prefs[el.dataset.pref] ?? el.dataset.pref !== "monthly_summary";
+        });
+
+        $("billPlan").textContent = PLAN_LABEL[profile.plan] || profile.plan || "Starter";
+        const limit = profile.sms_limit;
+        $("billPlanUsage").textContent =
+          limit === -1
+            ? `${Number(profile.sms_used || 0).toLocaleString()} SMS sent · no monthly cap`
+            : `${Number(profile.sms_used || 0).toLocaleString()} of ${Number(limit || 0).toLocaleString()} SMS used`;
+        $("billBalance").textContent = naira(profile.wallet_balance);
+        $("billSmsLeft").textContent =
+          `≈ ${Math.floor((profile.wallet_balance || 0) / RATE_PER_SMS).toLocaleString()} SMS at ₦${RATE_PER_SMS}/SMS`;
+      }
+
+      async function updateProfile(fields, okMsg) {
+        const { error } = await supabase.from("profiles").update(fields).eq("id", user.id);
+        if (error) return showToast("Couldn't save: " + error.message, true);
+        Object.assign(profile, fields);
+        showToast(okMsg);
+      }
+
+      window.saveProfile = () =>
+        withBusy("saveProfileBtn", async () => {
+          if (!val("pfFirst")) return showToast("First name is required", true);
+          await updateProfile(
+            {
+              first_name: val("pfFirst"),
+              last_name: val("pfLast") || null,
+              phone: val("pfPhone") || null,
+              timezone: $("pfTimezone").value,
+            },
+            "Profile saved ✓",
+          );
+          loadProfile();
+        });
+
+      window.saveBusiness = () =>
+        withBusy("saveBusinessBtn", async () => {
+          const site = val("bzWebsite");
+          if (site && !/^https?:\/\/\S+\.\S+/.test(site))
+            return showToast("Website must start with http:// or https://", true);
+          await updateProfile(
+            {
+              business_name: val("bzName") || null,
+              rc_number: val("bzRc") || null,
+              industry: $("bzIndustry").value || null,
+              business_address: val("bzAddress") || null,
+              business_state: $("bzState").value || null,
+              business_phone: val("bzPhone") || null,
+              website: site || null,
+            },
+            "Business info saved ✓",
+          );
+        });
+
+      window.saveNotifications = () =>
+        withBusy("saveNotifBtn", async () => {
+          const prefs = {};
+          document.querySelectorAll("[data-pref]").forEach((el) => {
+            prefs[el.dataset.pref] = el.checked;
+          });
+          await updateProfile({ notification_prefs: prefs }, "Notification preferences saved ✓");
+        });
+
+      // ── Sender IDs ───────────────────────────────────────────
+      const STATUS_STYLE = {
+        approved: "",
+        pending: "border-color:rgba(255,184,0,0.3);color:var(--accent3)",
+        rejected: "border-color:rgba(255,77,109,0.3);color:var(--accent4)",
+      };
+
+      async function loadSenderIds() {
+        const list = $("senderIdList");
+        const { data, error } = await supabase
+          .from("sender_ids")
+          .select("id, name, status")
+          .eq("user_id", user.id)
+          .order("created_at");
+        if (error) {
+          list.innerHTML = `<span class="text-sm" style="color:var(--accent4)"></span>`;
+          list.firstChild.textContent = "Couldn't load sender IDs: " + error.message;
+          return;
+        }
+        if (!data.length) {
+          list.innerHTML = `<span class="text-muted text-sm">No sender IDs yet. Messages go out from the default sender until one is approved.</span>`;
+          return;
+        }
+        list.innerHTML = "";
+        data.forEach((s) => {
+          const chip = document.createElement("div");
+          chip.className = "sender-id-chip";
+          chip.style.cssText = STATUS_STYLE[s.status] || "";
+          chip.textContent = s.name;
+          if (s.status !== "approved") {
+            const tag = document.createElement("span");
+            tag.style.cssText = "font-size:10px;margin-left:4px;text-transform:capitalize";
+            tag.textContent = s.status;
+            chip.appendChild(tag);
+          }
+          const rm = document.createElement("button");
+          rm.title = "Remove";
+          rm.textContent = "×";
+          rm.onclick = async () => {
+            if (!confirm(`Remove sender ID "${s.name}"?`)) return;
+            const { error } = await supabase.from("sender_ids").delete().eq("id", s.id).eq("user_id", user.id);
+            if (error) return showToast("Couldn't remove: " + error.message, true);
+            showToast(`"${s.name}" removed`);
+            loadSenderIds();
+          };
+          chip.appendChild(rm);
+          list.appendChild(chip);
+        });
+      }
+
+      window.requestSenderId = () =>
+        withBusy("senderBtn", async () => {
+          const name = val("newSenderId");
+          if (!/^[A-Za-z0-9 ]{3,11}$/.test(name))
+            return showToast("Sender ID must be 3 to 11 letters, numbers or spaces", true);
+          const { error } = await supabase.from("sender_ids").insert({
+            user_id: user.id,
+            name,
+            use_case: $("newSenderUse").value,
+          });
+          if (error) {
+            const msg = error.code === "23505" ? `You've already requested "${name}"` : error.message;
+            return showToast(msg, true);
+          }
+          $("newSenderId").value = "";
+          showToast(`"${name}" submitted for NCC approval`);
+          loadSenderIds();
+        });
+
+      // ── Billing history ──────────────────────────────────────
+      async function loadWallet() {
+        const box = $("billHistory");
+        const { data, error } = await supabase
+          .from("wallet_transactions")
+          .select("type, amount, description, created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(10);
+        if (error || !data?.length) {
+          box.innerHTML = `<div class="text-muted text-sm">${error ? "Couldn't load wallet activity." : "No wallet activity yet."}</div>`;
+          return;
+        }
+        box.innerHTML = "";
+        data.forEach((t) => {
+          const row = document.createElement("div");
+          row.className = "invoice-row";
+          const credit = t.type !== "deduction";
+          const cells = [
+            [new Date(t.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }), ""],
+            [t.description, "text-muted text-sm"],
+            [(credit ? "+" : "−") + naira(Math.abs(t.amount)), credit ? "text-green fw-bold" : "fw-bold"],
+          ];
+          cells.forEach(([text, cls], i) => {
+            const span = document.createElement("span");
+            span.textContent = text;
+            if (cls) span.className = cls;
+            if (i === 1) span.style.flex = "1";
+            row.appendChild(span);
+          });
+          box.appendChild(row);
+        });
+      }
+
+      // ── Security ─────────────────────────────────────────────
+      window.changePassword = () =>
+        withBusy("pwBtn", async () => {
+          const current = $("pwCurrent").value;
+          const next = $("pwNew").value;
+          if (!current) return showToast("Enter your current password", true);
+          if (next.length < 8) return showToast("New password must be at least 8 characters", true);
+          if (next !== $("pwConfirm").value) return showToast("New passwords don't match", true);
+
+          // Re-check the current password before changing it.
+          const { error: authErr } = await supabase.auth.signInWithPassword({
+            email: user.email,
+            password: current,
+          });
+          if (authErr) return showToast("Current password is incorrect", true);
+
+          const { error } = await supabase.auth.updateUser({ password: next });
+          if (error) return showToast("Couldn't update password: " + error.message, true);
+          ["pwCurrent", "pwNew", "pwConfirm"].forEach((id) => ($(id).value = ""));
+          showToast("Password updated ✓");
+        });
+
+      window.revokeAll = async () => {
+        if (!confirm("Sign out of every other device? You'll stay signed in here.")) return;
+        const { error } = await supabase.auth.signOut({ scope: "others" });
+        if (error) return showToast("Couldn't sign out other devices: " + error.message, true);
+        showToast("Other devices signed out");
+      };
+
+      const ua = navigator.userAgent;
+      const browser = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Browser";
+      const os = /Windows/.test(ua) ? "Windows" : /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "";
+      $("currentDevice").textContent = `${/iPhone|Android/.test(ua) ? "📱" : "🖥️"} ${browser}${os ? " — " + os : ""}`;
+
+      // ── Export ───────────────────────────────────────────────
+      window.dangerAction = async (action) => {
+        if (action !== "export") return;
+        const btn = $("exportBtn");
+        btn.disabled = true;
+        btn.textContent = "Exporting…";
+        try {
+          const tables = ["contacts", "contact_lists", "campaigns", "wallet_transactions", "sender_ids", "api_keys"];
+          const out = { exported_at: new Date().toISOString(), profile };
+          for (const t of tables) {
+            const cols = t === "api_keys" ? "id, name, key_prefix, is_active, last_used_at, created_at" : "*";
+            const { data } = await supabase.from(t).select(cols).eq("user_id", user.id);
+            out[t] = data || [];
+          }
+          const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `notifypro-export-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Export Data";
+        }
+      };
+
+      await loadProfile();
+      loadSenderIds();
+      loadWallet();
     </script>
   </body>
 </html>

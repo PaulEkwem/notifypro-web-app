@@ -10,23 +10,43 @@ const CORS = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-termii-signature",
 };
 
-// ── HMAC-SHA256 signature verification ────────────────────
-// Set TERMII_WEBHOOK_SECRET in Supabase environment variables.
-// In Termii dashboard → Settings → Webhooks, set the same secret.
+// ── HMAC-SHA512 signature verification ────────────────────
+// Termii signs each event with HMAC-SHA512 of the raw body, sent in the
+// X-Termii-Signature header. Set TERMII_WEBHOOK_SECRET in Supabase
+// environment variables to the same secret key Termii uses.
+// Requests are rejected when the secret is missing or the signature is wrong.
+// Termii's docs don't state the encoding, so both hex and base64 are accepted.
+function toHex(bytes) {
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function toBase64(bytes) {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 async function verifyTermiiSignature(rawBody, signatureHeader, secret) {
   if (!secret) {
-    // Secret not configured yet — log warning but allow through (non-blocking)
-    console.warn("TERMII_WEBHOOK_SECRET not set — skipping signature verification");
-    return true;
+    console.error("TERMII_WEBHOOK_SECRET not set — rejecting webhook");
+    return false;
   }
   if (!signatureHeader) {
     console.warn("No x-termii-signature header present");
     return false;
   }
-  const enc     = new TextEncoder();
-  const key     = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-512" }, false, ["verify"]);
-  const sigBytes = Uint8Array.from(atob(signatureHeader), c => c.charCodeAt(0));
-  return await crypto.subtle.verify("HMAC", key, sigBytes, enc.encode(rawBody));
+  const enc  = new TextEncoder();
+  const key  = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+  const mac  = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(rawBody)));
+  const sig  = signatureHeader.trim();
+  return timingSafeEqual(sig.toLowerCase(), toHex(mac)) || timingSafeEqual(sig, toBase64(mac));
 }
 
 // ── Simple in-memory rate limiter per IP ──
@@ -66,8 +86,8 @@ Deno.serve(async (req) => {
     const valid     = await verifyTermiiSignature(rawBody, signature, secret);
 
     if (!valid) {
-      // Log but allow through — Termii signature format may differ
-      console.warn("Webhook signature mismatch from IP:", ip, "— processing anyway");
+      console.warn("Rejected webhook with missing or invalid signature from IP:", ip);
+      return new Response("unauthorized", { status: 401, headers: CORS });
     }
 
     // ── Parse JSON ──
